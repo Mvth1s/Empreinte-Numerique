@@ -207,7 +207,7 @@ export function useNetwork() {
     if (webrtcLeak.value) s.push(`le navigateur révèle une autre adresse : ${webrtcLeak.value}`)
     return s
   })
-  const isVPN = computed<boolean | null>(() => loading.value ? null : vpnSignals.value.length > 0)
+  const isVPN = computed<boolean | null>(() => loading.value ? null : vpnSignals.value.length > 0 || (ipTimezone.value ? false : null))
   const isProxy = computed(() => providerFlags.value?.proxy ?? false)
 
   // Résolveur public (DoH/DoT ou DNS configuré à la main) plutôt que celui du FAI.

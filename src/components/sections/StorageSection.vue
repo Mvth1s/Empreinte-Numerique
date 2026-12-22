@@ -79,15 +79,11 @@
       />
       <DataCardV2
         icon="💽"
-        title="Espace accordé (et taille du disque)"
-        :value="st.diskEstimate.value ? `Disque ≈ ${st.diskEstimate.value}` : st.ephemeralProfile.value ? `${st.storageQuota.value} — navigation privée probable` : (st.storageQuota.value ?? '…')"
-        :mean="st.ephemeralProfile.value
-          ? `L'espace accordé à ce site (${st.storageQuota.value}) est un nombre rond et fixe : c'est la marque de la navigation privée. Le site le sait sans rien vous demander.`
-          : st.diskEstimate.value
-          ? `Votre navigateur accorde à ce site ${st.storageQuota.value}. Chrome, Edge et Brave accordent environ 60 % de la taille du disque : on en déduit la taille de votre disque.`
-          : 'L\'espace de stockage que votre navigateur accorde à ce site. Il dépend en général de la taille de votre disque.'"
-        deduce="256 Go ou 2 To : la taille du disque situe la gamme de votre ordinateur. Et la navigation privée, censée vous rendre discret, se repère ici facilement."
-        tech-key="navigator.storage.estimate().quota ÷ 0,6"
+        title="Espace accordé au site"
+        :value="st.storageQuota.value ?? '…'"
+        mean="L'espace de stockage que votre navigateur accorde à ce site. Depuis 2025, Chrome annonce une valeur fixe (l'espace déjà utilisé + 10 Go), la même pour tout le monde et en navigation privée."
+        deduce="Avant ce changement, cette valeur trahissait la taille du disque et la navigation privée. Les autres navigateurs suivent leurs propres règles."
+        tech-key="navigator.storage.estimate()"
         :tech-val="`quota=${st.storageQuota.value ?? '…'} · utilisé=${st.storageUsage.value ?? '…'}`"
         severity="faible"
         sev-label="faible"

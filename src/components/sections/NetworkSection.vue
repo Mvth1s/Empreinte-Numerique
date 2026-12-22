@@ -61,7 +61,7 @@
       <DataCardV2
         icon="⚠️"
         title="Proxy / VPN détecté"
-        :value="net.isVPN.value ? `Probable — ${net.vpnSignals.value.length} indice(s)` : 'Aucun indice'"
+        :value="net.isVPN.value ? `Probable — ${net.vpnSignals.value.length} indice(s)` : net.isVPN.value === null ? 'Indéterminé' : 'Aucun indice'"
         mean="Un VPN fait passer votre connexion par un autre ordinateur pour cacher votre adresse. Le site croise plusieurs indices : nom du réseau, heure de votre ordinateur différente de celle du pays de l'IP, autre adresse trahie par le navigateur."
         :deduce="net.vpnSignals.value.length ? net.vpnSignals.value.join(' · ') : 'Rien n\'indique un VPN : votre adresse ressemble à celle d\'un particulier et correspond à l\'heure de votre ordinateur.'"
         tech-key="ASN + fuseau IP ∩ Intl + WebRTC"

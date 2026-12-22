@@ -34,6 +34,7 @@ let _speedPromise: Promise<SpeedResult | null> | null = null
 async function timedFetch(bytes: number) {
   const t0 = performance.now()
   const res = await fetch(`${SPEED_URL}?bytes=${bytes}&r=${Math.random()}`, { cache: 'no-store', credentials: 'omit' })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const buf = await res.arrayBuffer()
   return { ms: performance.now() - t0, size: buf.byteLength, res }
 }
@@ -91,8 +92,8 @@ export function useConnectivity() {
       const pingMs = [...pings].sort((a, b) => a - b)[Math.floor(pings.length / 2)]
 
       // Taille croissante (1 → 4 → 16 Mo) jusqu'à ~1 s de transfert pour ne pas sous-estimer les connexions rapides.
-      // En données mobiles ou mode économie, on s'arrête à 1 Mo pour ne pas consommer le forfait.
-      const light = conn?.saveData || conn?.type === 'cellular'
+      // En données mobiles, en mode économie ou si le type est inconnu (Safari, Firefox), on s'arrête à 1 Mo.
+      const light = !conn || conn.saveData || conn.type === 'cellular'
       let bytes = 1_000_000, best = 0
       for (let i = 0; i < (light ? 1 : 3); i++) {
         const r = await timedFetch(bytes)

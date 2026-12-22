@@ -105,11 +105,13 @@
         title="Heure de l'ordinateur et pays de l'IP"
         :value="`${tz.timezone.value} / IP : ${net.ipTimezone.value ?? '…'}`"
         mean="Le site compare le fuseau horaire de votre appareil à celui du pays de votre adresse IP."
-        :deduce="tzMismatch
+        :deduce="!net.ipTimezone.value
+          ? 'Le pays de votre adresse IP n\'a pas pu être trouvé : impossible de comparer.'
+          : tzMismatch
           ? 'Les deux heures ne correspondent pas : c\'est la marque classique d\'un VPN, qui déplace votre adresse IP mais pas l\'horloge de votre appareil.'
           : 'Les deux concordent : rien n\'indique que vous cachez votre position. Un appareil à l\'heure de Paris avec une adresse IP américaine trahirait un VPN.'"
         tech-key="Intl.timeZone ∩ ipwho.is › timezone.id"
-        :tech-val="tzMismatch ? 'incohérent' : 'cohérent'"
+        :tech-val="!net.ipTimezone.value ? 'indéterminé' : tzMismatch ? 'incohérent' : 'cohérent'"
         severity="eleve"
         sev-label="élevé"
         :loading="net.loading.value"

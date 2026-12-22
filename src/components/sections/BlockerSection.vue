@@ -57,13 +57,13 @@
       <DataCardV2
         icon="📡"
         title="Publicitaires et traqueurs bloqués"
-        :value="bl.networkResults.value.length ? `${bl.networkBlocked.value}/${bl.networkResults.value.length} domaines bloqués` : '…'"
+        :value="bl.networkInconclusive.value ? 'Non concluant' : bl.networkResults.value.length ? `${bl.networkBlocked.value}/${bl.networkResults.value.length} domaines bloqués` : 'Pas encore testé'"
         mean="Le site essaie de contacter les grands publicitaires et outils de pistage (Google, Meta, Amazon…). S'il n'y arrive pas, quelque chose les bloque : une extension, votre navigateur ou un filtre sur votre box (Pi-hole, NextDNS…)."
         deduce="La liste exacte de ce qui est bloqué dépend de vos réglages : encore un détail qui vous distingue."
         tech-key="fetch(no-cors) › TypeError = bloqué"
         :tech-val="bl.networkResults.value.length ? bl.networkResults.value.filter(r => r.blocked).map(r => r.name).join(', ') || 'aucun' : '—'"
-        :severity="bl.networkBlocked.value ? 'faible' : 'eleve'"
-        :sev-label="bl.networkBlocked.value ? 'protégé' : 'élevé'"
+        :severity="bl.networkBlocked.value === 0 ? 'eleve' : 'faible'"
+        :sev-label="bl.networkBlocked.value === null ? 'indéterminé' : bl.networkBlocked.value ? 'protégé' : 'élevé'"
         :span="12"
       >
         <template #demo>
@@ -75,10 +75,10 @@
                 <span :class="r.blocked ? 'pdc-granted' : 'pdc-denied'">{{ r.blocked ? `✕ bloqué · ${r.ms} ms` : `✓ chargé · ${r.ms} ms` }}</span>
               </div>
             </div>
-            <p v-else class="pdc-desc">Test en cours auprès de {{ AD_TEST_TARGETS.length }} serveurs publicitaires et de pistage…</p>
+            <p v-else class="pdc-desc">Ce test contacte {{ AD_TEST_TARGETS.length }} serveurs publicitaires et de pistage, sans cookie. Ils verront votre adresse IP.</p>
             <div class="pdc-actions">
               <button class="pdc-btn" @click="bl.runNetworkTest(true)" :disabled="bl.networkTesting.value">
-                {{ bl.networkTesting.value ? 'Test en cours…' : '↻ Relancer le test' }}
+                {{ bl.networkTesting.value ? 'Test en cours…' : bl.networkResults.value.length ? '↻ Relancer le test' : 'Lancer le test' }}
               </button>
             </div>
           </div>

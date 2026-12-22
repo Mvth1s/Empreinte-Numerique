@@ -9,7 +9,6 @@ export const AD_TEST_TARGETS = [
   { name: 'Amazon Ads', kind: 'pub', url: 'https://c.amazon-adsystem.com/aax2/apstag.js' },
   { name: 'Criteo', kind: 'pub', url: 'https://static.criteo.net/js/ld/publishertag.js' },
   { name: 'Taboola', kind: 'pub', url: 'https://cdn.taboola.com/libtrc/loader.js' },
-  { name: 'Google Analytics', kind: 'traceur', url: 'https://www.google-analytics.com/analytics.js' },
   { name: 'Meta Pixel', kind: 'traceur', url: 'https://connect.facebook.net/en_US/fbevents.js' },
   { name: 'Hotjar', kind: 'traceur', url: 'https://static.hotjar.com/c/hotjar-0.js' },
 ] as const
@@ -75,7 +74,7 @@ export function useBlockers() {
   const networkTesting = ref(false)
   const networkInconclusive = ref(false)
 
-  const networkBlocked = computed(() => networkResults.value.length ? networkResults.value.filter(r => r.blocked).length : null)
+  const networkBlocked = computed(() => networkResults.value.length && !networkInconclusive.value ? networkResults.value.filter(r => r.blocked).length : null)
 
   const verdict = computed(() => {
     const cos = cosmeticBlocked.value
@@ -89,7 +88,7 @@ export function useBlockers() {
     return isBrave.value ? 'Aucun filtre cosmétique (Brave Shields ?)' : 'Aucun filtre cosmétique détecté'
   })
 
-  // Lancé automatiquement : contacte les serveurs publicitaires listés (sans cookie), qui voient alors l'IP du visiteur.
+  // Lancé uniquement à la demande : contacte les serveurs publicitaires listés (sans cookie), qui voient alors l'IP du visiteur.
   async function runNetworkTest(force = false) {
     if (networkTesting.value) return
     networkTesting.value = true
@@ -101,7 +100,6 @@ export function useBlockers() {
   }
 
   onMounted(async () => {
-    runNetworkTest()
     try { isBrave.value = !!(await navigator.brave?.isBrave()) } catch { /* ignore */ }
     cosmeticBlocked.value = await testCosmetic()
   })
