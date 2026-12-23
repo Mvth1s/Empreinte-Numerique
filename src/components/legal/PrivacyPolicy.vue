@@ -43,7 +43,7 @@ const PRIVACY = [
   },
   {
     q: 'Services tiers contactés par votre navigateur',
-    a: "Pour la démonstration, votre navigateur contacte directement des services tiers, qui voient donc votre adresse IP et votre navigateur : ipify (IP publique), ipwho.is, freeipapi.com et ipapi.co (géolocalisation de l'IP), ip-api.com (résolveur DNS), serveurs STUN de Google et Cloudflare (WebRTC), Cloudflare (test de débit), Nominatim / OpenStreetMap (nom de ville, uniquement si vous partagez votre position GPS), ainsi que des domaines publicitaires et CDN (Google, Amazon, Criteo, Taboola, Meta, Hotjar, jsDelivr, cdnjs) interrogés sans cookie pour tester votre bloqueur et votre cache.",
+    a: "Pour la démonstration, votre navigateur contacte directement des services tiers, qui voient donc votre adresse IP et votre navigateur : ipify (IP publique), ipwho.is, freeipapi.com et ipapi.co (géolocalisation de l'IP), ip-api.com (résolveur DNS), serveurs STUN de Google et Cloudflare (WebRTC), Cloudflare (test de débit), Nominatim / OpenStreetMap (nom de ville, uniquement si vous partagez votre position GPS), ainsi que des domaines publicitaires et CDN (Google, Amazon, Criteo, Taboola, Meta, Hotjar, jsDelivr, cdnjs) interrogés sans cookie, uniquement si vous lancez le test du bloqueur ou du cache.",
   },
   {
     q: 'Permissions demandées',

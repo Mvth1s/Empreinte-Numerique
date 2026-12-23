@@ -44,7 +44,7 @@
         </div>
         <div class="ch-item">
           <span class="ch-label">VPN / proxy</span>
-          <span class="ch-val">{{ net.isVPN.value === null ? '…' : net.isVPN.value ? 'Indices de VPN' : 'Aucun indice' }}</span>
+          <span class="ch-val">{{ net.isVPN.value === null ? 'Indéterminé' : net.isVPN.value ? 'Indices de VPN' : 'Aucun indice' }}</span>
         </div>
         <div class="ch-item">
           <span class="ch-label">Fuite WebRTC</span>

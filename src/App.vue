@@ -124,7 +124,7 @@
     <div :class="['share-modal', { visible: shareOpen }]" id="share-modal" ref="shareEl" role="dialog" aria-modal="true" aria-labelledby="share-title" @click.self="shareOpen = false">
       <div class="share-inner">
         <h2 id="share-title">Partager mon résultat</h2>
-        <p>Un résumé textuel non sensible — copiez-le où vous voulez (Mastodon, mail, conversation…).</p>
+        <p>Un résumé textuel, sans adresse IP, ville ni empreinte — copiez-le où vous voulez (Mastodon, mail, conversation…).</p>
         <textarea id="share-text" readonly :value="shareText" aria-label="Résumé à partager"></textarea>
         <div class="share-actions">
           <button id="share-close" @click="shareOpen = false">Fermer</button>
@@ -374,9 +374,6 @@ const shareText = computed(() => {
     `🕐 Fuseau       : ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
     `📱 Matériel     : ${screen.cores.value ?? '?'} threads · RAM ${screen.memoryLabel.value ?? '?'} · ${screen.resolution.value}`,
     `🎮 GPU          : ${gpu.masked.value ? 'masqué par le navigateur' : gpu.renderer.value ?? '—'}`,
-    `📡 IP publique  : ${network.publicIP.value ?? '—'}`,
-    `📍 Localisation : ${network.city.value ?? '—'}, ${network.country.value ?? '—'}`,
-    `🖐️ Empreinte    : ${fingerprint.combinedHash.value ?? '—'}`,
     '',
     'Toutes ces données ont été collectées sans aucune permission.',
     '→ https://empreinte-numerique.vercel.app'
@@ -386,9 +383,13 @@ const shareText = computed(() => {
 
 function openShare() { shareOpen.value = true }
 
-function copyShare() {
-  navigator.clipboard?.writeText(shareText.value)
-  copyLabel.value = '✓ Copié'
+async function copyShare() {
+  try {
+    await navigator.clipboard.writeText(shareText.value)
+    copyLabel.value = '✓ Copié'
+  } catch {
+    copyLabel.value = 'Copie refusée'
+  }
   setTimeout(() => { copyLabel.value = '📋 Copier' }, 1500)
 }
 

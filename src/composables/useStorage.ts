@@ -6,26 +6,11 @@ function formatBytes(b: number): string {
   return `${Math.round(b / 1024 ** 2)} Mo`
 }
 
-// Les navigateurs Chromium accordent à une origine ~60 % de la taille totale du disque :
-// quota / 0,6 donne donc la capacité du disque. Firefox et Safari utilisent d'autres règles.
-const CHROMIUM_QUOTA_RATIO = 0.6
-
-interface QuotaInfo { quota: string; usage: string; disk: string | null; ephemeral: boolean }
-
-async function estimateStorageQuota(): Promise<QuotaInfo | null> {
+async function estimateStorageQuota(): Promise<{ quota: string; usage: string } | null> {
   try {
     const est = await navigator.storage?.estimate()
     if (!est?.quota) return null
-    const chromium = !!navigator.userAgentData?.brands.some(b => b.brand === 'Chromium')
-    // En navigation privée (profil en mémoire), Chromium accorde un quota fixe, multiple exact du Gio,
-    // sans rapport avec le disque. Un quota calculé sur le disque ne tombe jamais pile sur un Gio.
-    const ephemeral = chromium && est.quota % 1024 ** 3 === 0
-    return {
-      quota: formatBytes(est.quota),
-      usage: formatBytes(est.usage ?? 0),
-      disk: chromium && !ephemeral ? formatBytes(est.quota / CHROMIUM_QUOTA_RATIO) : null,
-      ephemeral,
-    }
+    return { quota: formatBytes(est.quota), usage: formatBytes(est.usage ?? 0) }
   } catch { return null }
 }
 
@@ -62,9 +47,7 @@ export function useStorage() {
   const cacheAPIAvail = ref('caches' in window)
   const storageQuota = ref<string | null>(null)
   const storageUsage = ref<string | null>(null)
-  const diskEstimate = ref<string | null>(null)
   const persisted = ref<boolean | null>(null)
-  const ephemeralProfile = ref(false)
   const cacheTimings = ref<{ url: string; ms: number; cached: boolean }[]>([])
   const cacheTesting = ref(false)
 
@@ -89,8 +72,6 @@ export function useStorage() {
     indexedDBAvail.value = idb
     storageQuota.value = q?.quota ?? 'Inconnu'
     storageUsage.value = q?.usage ?? null
-    diskEstimate.value = q?.disk ?? null
-    ephemeralProfile.value = q?.ephemeral ?? false
     persisted.value = p
   })
 
@@ -108,6 +89,6 @@ export function useStorage() {
 
   return {
     localStorageAvail, sessionStorageAvail, indexedDBAvail, cookiesEnabled, serviceWorkerAvail, cacheAPIAvail,
-    storageQuota, storageUsage, diskEstimate, ephemeralProfile, persisted, cacheTimings, cacheTesting, runCacheTest,
+    storageQuota, storageUsage, persisted, cacheTimings, cacheTesting, runCacheTest,
   }
 }

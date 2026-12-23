@@ -12,7 +12,11 @@ function parseUA(ua: string) {
   if (/Windows NT 10/.test(ua)) { os = 'Windows 10 ou 11'; frozen = true }
   else if (/Windows NT 6.3/.test(ua)) os = 'Windows 8.1'
   else if (/Windows NT 6.1/.test(ua)) os = 'Windows 7'
-  else if (/iPhone OS ([\d_]+)/.test(ua)) os = `iOS ${ua.match(/iPhone OS ([\d_]+)/)?.[1].replace(/_/g, '.') ?? ''}`
+  else if (/iPhone OS ([\d_]+)/.test(ua)) {
+    // Depuis Safari 26, la version d'iOS annoncée ne change plus.
+    frozen = Number(ua.match(/Version\/(\d+)/)?.[1]) >= 26
+    os = frozen ? 'iOS (version masquée)' : `iOS ${ua.match(/iPhone OS ([\d_]+)/)?.[1].replace(/_/g, '.') ?? ''}`
+  }
   else if (isIPadOS || /iPad; CPU OS ([\d_]+)/.test(ua)) os = `iPadOS ${ua.match(/(?:CPU OS|Version\/)([\d_.]+)/)?.[1].replace(/_/g, '.') ?? ''}`.trim()
   else if (/Mac OS X ([\d_]+)/.test(ua)) {
     const v = ua.match(/Mac OS X ([\d_]+)/)?.[1].replace(/_/g, '.') ?? ''
@@ -24,12 +28,13 @@ function parseUA(ua: string) {
   else if (/Linux/.test(ua)) os = 'Linux'
 
   const m = (re: RegExp) => ua.match(re)?.[1] ?? ''
-  if (/Firefox\/([\d.]+)/.test(ua)) { browser = 'Firefox'; browserVersion = m(/Firefox\/([\d.]+)/) }
-  else if (/Edg\/([\d.]+)/.test(ua)) { browser = 'Edge'; browserVersion = m(/Edg\/([\d.]+)/) }
+  // Sur iPhone et iPad : FxiOS = Firefox, EdgiOS = Edge, CriOS = Chrome.
+  if (/(?:Firefox|FxiOS)\/([\d.]+)/.test(ua)) { browser = 'Firefox'; browserVersion = m(/(?:Firefox|FxiOS)\/([\d.]+)/) }
+  else if (/(?:Edg|EdgiOS)\/([\d.]+)/.test(ua)) { browser = 'Edge'; browserVersion = m(/(?:Edg|EdgiOS)\/([\d.]+)/) }
   else if (/OPR\/([\d.]+)/.test(ua)) { browser = 'Opera'; browserVersion = m(/OPR\/([\d.]+)/) }
   else if (/Vivaldi\/([\d.]+)/.test(ua)) { browser = 'Vivaldi'; browserVersion = m(/Vivaldi\/([\d.]+)/) }
   else if (/SamsungBrowser\/([\d.]+)/.test(ua)) { browser = 'Samsung Internet'; browserVersion = m(/SamsungBrowser\/([\d.]+)/) }
-  else if (/Chrome\/([\d.]+)/.test(ua)) { browser = 'Chrome'; browserVersion = m(/Chrome\/([\d.]+)/) }
+  else if (/(?:Chrome|CriOS)\/([\d.]+)/.test(ua)) { browser = 'Chrome'; browserVersion = m(/(?:Chrome|CriOS)\/([\d.]+)/) }
   else if (/Safari\/([\d.]+)/.test(ua)) { browser = 'Safari'; browserVersion = m(/Version\/([\d.]+)/) }
 
   return { os, browser, browserVersion, frozen }

@@ -234,7 +234,7 @@ export function useFingerprint() {
     detectedFonts.value = detectFonts()
     getTTSVoices().then(v => { ttsVoices.value = v; ttsDone.value = true })
 
-    const combined = [cvs.hash, aud.hash, cssMedia.value, detectedFonts.value.join(',')].join('|')
+    const combined = [cvs.hash, aud.hash, detectedFonts.value.join(',')].join('|')
     combinedHash.value = shortHash(await sha256(combined))
     loading.value = false
   })
